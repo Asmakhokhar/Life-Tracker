@@ -1,0 +1,58 @@
+import SubtaskItem from "./SubtaskItem";
+
+import type { Activity } from "@/types/activity";
+import { getActivityProgress } from "@/lib/activity-utils";
+
+interface ActivityCardProps {
+  activity: Activity;
+  onToggle: (subtaskId: number) => void;
+}
+
+function ActivityCard({
+  activity,
+  onToggle,
+}: ActivityCardProps) {
+  const {
+    completedCount,
+    totalCount,
+    progress,
+    status,
+  } = getActivityProgress(activity.subtasks);
+
+  return (
+    <div className="rounded-2xl border border-[#E7E5DF] bg-[#FCFBF8] p-5">
+      <div className="flex items-start justify-between gap-4">
+        <h3 className="text-lg font-medium text-[#343B35]">
+          {activity.title}
+        </h3>
+
+        <span className="text-sm text-[#777F78]">
+          {completedCount}/{totalCount}
+        </span>
+      </div>
+
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EEECE8]">
+        <div
+          className="h-full rounded-full bg-[#71977C] transition-all duration-300"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
+      <p className="mt-2 text-sm text-[#777F78]">
+        {status} · {progress}%
+      </p>
+
+      <div className="mt-5 space-y-3">
+        {activity.subtasks.map((subtask) => (
+          <SubtaskItem
+            key={subtask.id}
+            subtask={subtask}
+            onToggle={onToggle}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default ActivityCard;
