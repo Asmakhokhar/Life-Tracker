@@ -1,17 +1,17 @@
-
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import TodayActivities from "@/components/dashboard/TodayActivities";
 import WelcomeSection from "@/components/dashboard/WelcomeSection";
 import StatsCards from "@/components/dashboard/StatsCards";
 
+
 export default function Home() {
   return (
     <DashboardLayout>
-    <div className="space-y-8">
+      <div className="space-y-8">
         <WelcomeSection />
         <StatsCards />
         <TodayActivities />
       </div>
-     </DashboardLayout>
+    </DashboardLayout>
   );
 }
