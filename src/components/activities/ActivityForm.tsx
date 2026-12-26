@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import type { ActivityFormData, SubtaskField, } from "@/types/activity";
+
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import { useActivityForm } from "@/app/hooks/useActivityForm";
+import type { ActivityFormData } from "@/types/activity";
 
 interface ActivityFormProps {
   onSubmit: (data: ActivityFormData) => void;
@@ -15,67 +16,26 @@ function ActivityForm({
   onSubmit,
   onCancel,
 }: ActivityFormProps) {
-  const [title, setTitle] = useState("");
-  const [subtasks, setSubtasks] = useState<SubtaskField[]>([
-    { id: "initial", title: "" },
-  ]);
-  const [error, setError] = useState("");
+  const {
+    form,
+    fields,
+    addSubtask,
+    removeSubtask,
+    handleSubmit,
+  } = useActivityForm({ onSubmit });
 
-  const addSubtask = () => {
-    setSubtasks((current) => [
-      ...current,
-      { id: crypto.randomUUID(), title: "" },
-    ]);
-  };
-
-  const updateSubtask = (id: string, value: string) => {
-    setSubtasks((current) =>
-      current.map((subtask) =>
-        subtask.id === id
-          ? { ...subtask, title: value }
-          : subtask
-      )
-    );
-  };
-
-  const removeSubtask = (id: string) => {
-    setSubtasks((current) =>
-      current.filter((subtask) => subtask.id !== id)
-    );
-  };
-
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const trimmedTitle = title.trim();
-
-    if (!trimmedTitle) {
-      setError("Activity name is required.");
-      return;
-    }
-
-    const validSubtasks = subtasks
-      .map((subtask) => subtask.title.trim())
-      .filter(Boolean);
-
-    onSubmit({
-      title: trimmedTitle,
-      subtasks: validSubtasks,
-    });
-  };
+  const {
+    register,
+    formState: { errors },
+  } = form;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <Input
         label="Activity Name"
         placeholder="e.g. Reading Books"
-        value={title}
-        onChange={(event) => {
-          setTitle(event.target.value);
-          setError("");
-        }}
-        error={error}
-        autoFocus
+        error={errors.title?.message}
+        {...register("title")}
       />
 
       <div className="space-y-3">
@@ -90,21 +50,17 @@ function ActivityForm({
           </p>
         </div>
 
-        {subtasks.map((subtask, index) => (
-          <div key={subtask.id} className="flex items-center gap-2">
-            <div className="flex-1">
-              <Input
-                placeholder={`Subtask ${index + 1}`}
-                value={subtask.title}
-                onChange={(event) =>
-                  updateSubtask(subtask.id, event.target.value)
-                }
-              />
-            </div>
+        {fields.map((field, index) => (
+          <div key={field.id} className="flex items-start gap-2">
+            <Input
+              placeholder={`Subtask ${index + 1}`}
+              error={errors.subtasks?.[index]?.title?.message}
+              {...register(`subtasks.${index}.title`)}
+            />
 
             <button
               type="button"
-              onClick={() => removeSubtask(subtask.id)}
+              onClick={() => removeSubtask(index)}
               aria-label={`Remove subtask ${index + 1}`}
               className="rounded-lg p-3 text-[#858B85] transition hover:bg-red-50 hover:text-red-500"
             >

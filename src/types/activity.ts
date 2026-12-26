@@ -1,3 +1,8 @@
+import type { z } from "zod";
+import type { activitySchema } from "@/schemas/activity.schema";
+
+export type ActivityFormData = z.infer<typeof activitySchema>;
+
 export interface Subtask {
   id: number;
   title: string;
@@ -14,11 +19,6 @@ export type ActivityStatus =
   | "Completed"
   | "Partially Completed"
   | "Pending";
-
-export interface ActivityFormData {
-  title: string;
-  subtasks: string[];
-}
 
 export interface SubtaskField {
   id: string;
