@@ -12,6 +12,7 @@ export interface Subtask {
 export interface Activity {
   id: number;
   title: string;
+  completed: boolean;
   subtasks: Subtask[];
 }
 

@@ -1,53 +1,60 @@
 "use client";
-
 import { useState } from "react";
-
+import { useActivities } from "@/hooks/useActivities";
+import ActivityDialog from "@/components/activities/ActivityDialog";
 import ActivityCard from "@/components/activities/ActivityCard";
-import { initialActivities } from "@/lib/mock-data";
-import type { Activity } from "@/types/activity";
+import Button from "@/components/ui/Button";
 
 function TodayActivities() {
-  const [activities, setActivities] =
-    useState<Activity[]>(initialActivities);
+  const {
+    activities,
+    createActivity,
+    toggleSubtask,
+    toggleActivity,
+  } = useActivities();
 
-  const toggleSubtask = (
-    activityId: number,
-    subtaskId: number
-  ) => {
-    setActivities((currentActivities) =>
-      currentActivities.map((activity) =>
-        activity.id === activityId
-          ? {
-              ...activity,
-              subtasks: activity.subtasks.map((subtask) =>
-                subtask.id === subtaskId
-                  ? {
-                      ...subtask,
-                      completed: !subtask.completed,
-                    }
-                  : subtask
-              ),
-            }
-          : activity
-      )
-    );
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const handleCreateActivity = (data: Parameters<typeof createActivity>[0]) => {
+    createActivity(data);
+    setIsDialogOpen(false);
   };
 
   return (
-    <section className="mt-8 space-y-5">
-      <h2 className="text-xl font-semibold text-[#343B35]">
-        Today’s Activities
-      </h2>
+    <section className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-semibold text-[#343B35]">
+            Today's Activities
+          </h2>
+          <p className="text-sm text-[#858B85]">
+            Keep moving towards your daily goals.
+          </p>
+        </div>
 
-      {activities.map((activity) => (
-        <ActivityCard
-          key={activity.id}
-          activity={activity}
-          onToggle={(subtaskId) =>
+        <Button onClick={() => setIsDialogOpen(true)}>
+          Add Activity
+        </Button>
+      </div>
+
+      <div className="space-y-4">
+        {activities.map((activity) => (
+          <ActivityCard
+            key={activity.id}
+            activity={activity}
+            onToggle={(subtaskId) =>
             toggleSubtask(activity.id, subtaskId)
-          }
-        />
-      ))}
+            }
+            onToggleActivity={() => toggleActivity(activity.id)}
+          />
+        ))}
+      </div>
+
+      <ActivityDialog
+        open={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        onSubmit={handleCreateActivity}
+      />
     </section>
   );
 }

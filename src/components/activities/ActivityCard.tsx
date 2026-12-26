@@ -2,34 +2,38 @@ import SubtaskItem from "./SubtaskItem";
 
 import type { Activity } from "@/types/activity";
 import { getActivityProgress } from "@/lib/activity-utils";
+import Checkbox from "../ui/Checkbox";
 
 interface ActivityCardProps {
   activity: Activity;
   onToggle: (subtaskId: number) => void;
+  onToggleActivity: () => void;
 }
 
 function ActivityCard({
   activity,
   onToggle,
+  onToggleActivity,
 }: ActivityCardProps) {
-  const {
-    completedCount,
-    totalCount,
-    progress,
-    status,
-  } = getActivityProgress(activity.subtasks);
+  const { completedCount, totalCount, progress, status } =
+    getActivityProgress(activity);
 
   return (
     <div className="rounded-2xl border border-[#E7E5DF] bg-[#FCFBF8] p-5">
       <div className="flex items-start justify-between gap-4">
-        <h3 className="text-lg font-medium text-[#343B35]">
-          {activity.title}
-        </h3>
+        <h3 className="text-lg font-medium text-[#343B35]">{activity.title}</h3>
 
         <span className="text-sm text-[#777F78]">
           {completedCount}/{totalCount}
         </span>
       </div>
+      {activity.subtasks.length === 0 && (
+        <Checkbox
+          checked={activity.completed}
+          onChange={onToggleActivity}
+          label="Mark as completed"
+        />
+      )}
 
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EEECE8]">
         <div
@@ -44,11 +48,7 @@ function ActivityCard({
 
       <div className="mt-5 space-y-3">
         {activity.subtasks.map((subtask) => (
-          <SubtaskItem
-            key={subtask.id}
-            subtask={subtask}
-            onToggle={onToggle}
-          />
+          <SubtaskItem key={subtask.id} subtask={subtask} onToggle={onToggle} />
         ))}
       </div>
     </div>

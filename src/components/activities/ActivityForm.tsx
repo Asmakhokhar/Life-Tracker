@@ -4,7 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import { useActivityForm } from "@/app/hooks/useActivityForm";
+import { useActivityForm } from "@/hooks/useActivityForm";
 import type { ActivityFormData } from "@/types/activity";
 
 interface ActivityFormProps {
