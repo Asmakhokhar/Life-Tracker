@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useActivities } from "@/hooks/useActivities";
+import { useActivityStore } from "@/store/useActivityStore";
 import ActivityDialog from "@/components/activities/ActivityDialog";
 import ActivityCard from "@/components/activities/ActivityCard";
 import Button from "@/components/ui/Button";
@@ -11,7 +11,7 @@ function TodayActivities() {
     createActivity,
     toggleSubtask,
     toggleActivity,
-  } = useActivities();
+  } = useActivityStore();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 

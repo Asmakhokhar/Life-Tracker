@@ -10,11 +10,7 @@ interface ActivityDialogProps {
   onSubmit: (data: ActivityFormData) => void;
 }
 
-function ActivityDialog({
-  open,
-  onClose,
-  onSubmit,
-}: ActivityDialogProps) {
+function ActivityDialog({ open, onClose, onSubmit }: ActivityDialogProps) {
   return (
     <Dialog
       open={open}
@@ -22,10 +18,7 @@ function ActivityDialog({
       title="Create Activity"
       description="Add an activity and break it into smaller subtasks."
     >
-      <ActivityForm
-        onSubmit={onSubmit}
-        onCancel={onClose}
-      />
+      {open && <ActivityForm onSubmit={onSubmit} onCancel={onClose} />}
     </Dialog>
   );
 }

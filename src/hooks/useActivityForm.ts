@@ -1,4 +1,8 @@
-import { useFieldArray, useForm } from "react-hook-form";
+import { useEffect, useRef } from "react";
+import {
+  useFieldArray,
+  useForm,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { activitySchema } from "@/schemas/activity.schema";
@@ -11,11 +15,13 @@ interface UseActivityFormProps {
 export function useActivityForm({
   onSubmit,
 }: UseActivityFormProps) {
+  const initialized = useRef(false);
+
   const form = useForm<ActivityFormData>({
     resolver: zodResolver(activitySchema),
     defaultValues: {
       title: "",
-      subtasks: [{ title: "" }],
+      subtasks: [],
     },
   });
 
@@ -27,6 +33,13 @@ export function useActivityForm({
     control: form.control,
     name: "subtasks",
   });
+
+  useEffect(() => {
+    if (initialized.current) return;
+
+    initialized.current = true;
+    append({ title: "" });
+  }, [append]);
 
   const handleSubmit = form.handleSubmit((data) => {
     const validSubtasks = data.subtasks.filter(
