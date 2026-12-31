@@ -5,24 +5,20 @@ import { Plus, Trash2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { useActivityForm } from "@/hooks/useActivityForm";
-import type { ActivityFormData } from "@/types/activity";
+import type { ActivityFormData, Activity } from "@/types/activity";
 
 interface ActivityFormProps {
+  activity?: Activity;
   onSubmit: (data: ActivityFormData) => void;
   onCancel: () => void;
 }
 
-function ActivityForm({
-  onSubmit,
-  onCancel,
-}: ActivityFormProps) {
-  const {
-    form,
-    fields,
-    addSubtask,
-    removeSubtask,
-    handleSubmit,
-  } = useActivityForm({ onSubmit });
+function ActivityForm({ activity, onSubmit, onCancel }: ActivityFormProps) {
+  const { form, fields, addSubtask, removeSubtask, handleSubmit } =
+    useActivityForm({
+      activity,
+      onSubmit,
+    });
 
   const {
     register,
@@ -40,13 +36,10 @@ function ActivityForm({
 
       <div className="space-y-3">
         <div>
-          <h3 className="text-sm font-medium text-[#343B35]">
-            Subtasks
-          </h3>
+          <h3 className="text-sm font-medium text-[#343B35]">Subtasks</h3>
 
           <p className="mt-1 text-xs text-[#858B85]">
-            Add smaller steps to track your activity.
-            Subtasks are optional.
+            Add smaller steps to track your activity. Subtasks are optional.
           </p>
         </div>
 
@@ -69,27 +62,19 @@ function ActivityForm({
           </div>
         ))}
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={addSubtask}
-        >
+        <Button type="button" variant="outline" onClick={addSubtask}>
           <Plus size={16} />
           Add Subtask
         </Button>
       </div>
 
       <div className="flex justify-end gap-3 border-t border-[#E7E5DF] pt-5">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-        >
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
 
         <Button type="submit">
-          Create Activity
+          {activity ? "Update Activity" : "Create Activity"}
         </Button>
       </div>
     </form>

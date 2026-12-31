@@ -1,5 +1,5 @@
 import SubtaskItem from "./SubtaskItem";
-
+import { Pencil } from "lucide-react";
 import type { Activity } from "@/types/activity";
 import { getActivityProgress } from "@/lib/activity-utils";
 import Checkbox from "../ui/Checkbox";
@@ -8,10 +8,12 @@ interface ActivityCardProps {
   activity: Activity;
   onToggle: (subtaskId: number) => void;
   onToggleActivity: () => void;
+  onEdit: (activity: Activity) => void;
 }
 
 function ActivityCard({
   activity,
+  onEdit,
   onToggle,
   onToggleActivity,
 }: ActivityCardProps) {
@@ -23,9 +25,21 @@ function ActivityCard({
       <div className="flex items-start justify-between gap-4">
         <h3 className="text-lg font-medium text-[#343B35]">{activity.title}</h3>
 
-        <span className="text-sm text-[#777F78]">
-          {completedCount}/{totalCount}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-[#777F78]">
+            {completedCount}/{totalCount}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => onEdit(activity)}
+            aria-label="Edit activity"
+            title="Edit activity"
+            className="rounded-lg p-2 text-[#858B85] transition hover:bg-[#DCE8DF] hover:text-[#343B35]"
+          >
+            <Pencil size={16} />
+          </button>
+        </div>
       </div>
       {activity.subtasks.length === 0 && (
         <Checkbox

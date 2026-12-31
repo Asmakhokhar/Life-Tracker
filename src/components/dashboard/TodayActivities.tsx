@@ -4,20 +4,45 @@ import { useActivityStore } from "@/store/useActivityStore";
 import ActivityDialog from "@/components/activities/ActivityDialog";
 import ActivityCard from "@/components/activities/ActivityCard";
 import Button from "@/components/ui/Button";
+import type { Activity, ActivityFormData } from "@/types/activity";
 
 function TodayActivities() {
   const {
     activities,
     createActivity,
+    updateActivity,
     toggleSubtask,
     toggleActivity,
   } = useActivityStore();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState<
+    Activity | undefined
+  >(undefined);
 
-  const handleCreateActivity = (data: Parameters<typeof createActivity>[0]) => {
-    createActivity(data);
+  const handleSubmitActivity = (data: ActivityFormData) => {
+    if (selectedActivity) {
+      updateActivity(selectedActivity.id, data);
+    } else {
+      createActivity(data);
+    }
+
+    handleCloseDialog();
+  };
+
+  const handleOpenCreate = () => {
+    setSelectedActivity(undefined);
+    setIsDialogOpen(true);
+  };
+
+  const handleOpenEdit = (activity: Activity) => {
+    setSelectedActivity(activity);
+    setIsDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
     setIsDialogOpen(false);
+    setSelectedActivity(undefined);
   };
 
   return (
@@ -32,9 +57,7 @@ function TodayActivities() {
           </p>
         </div>
 
-        <Button onClick={() => setIsDialogOpen(true)}>
-          Add Activity
-        </Button>
+        <Button onClick={handleOpenCreate}>Add Activity</Button>
       </div>
 
       <div className="space-y-4">
@@ -42,9 +65,8 @@ function TodayActivities() {
           <ActivityCard
             key={activity.id}
             activity={activity}
-            onToggle={(subtaskId) =>
-            toggleSubtask(activity.id, subtaskId)
-            }
+            onEdit={handleOpenEdit}
+            onToggle={(subtaskId) => toggleSubtask(activity.id, subtaskId)}
             onToggleActivity={() => toggleActivity(activity.id)}
           />
         ))}
@@ -52,8 +74,9 @@ function TodayActivities() {
 
       <ActivityDialog
         open={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
-        onSubmit={handleCreateActivity}
+        activity={selectedActivity}
+        onClose={handleCloseDialog}
+        onSubmit={handleSubmitActivity}
       />
     </section>
   );
