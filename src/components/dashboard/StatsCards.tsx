@@ -1,35 +1,43 @@
-
+"use client";
 import {
   CheckCircle2,
   Clock3,
   CircleDashed,
 } from "lucide-react";
 
-const stats = [
-  {
-    label: "Completed",
-    count: 8,
-    icon: CheckCircle2,
-    color: "text-[#477657]",
-    background: "bg-[#E2EEE5]",
-  },
-  {
-    label: "Partially Completed",
-    count: 3,
-    icon: Clock3,
-    color: "text-[#967548]",
-    background: "bg-[#F3EBDD]",
-  },
-  {
-    label: "Pending",
-    count: 2,
-    icon: CircleDashed,
-    color: "text-[#777F78]",
-    background: "bg-[#EEECE8]",
-  },
-];
+import { useActivityStats } from "@/hooks/useActivityStats";
 
 function StatsCards() {
+  const {
+    completed,
+    partiallyCompleted,
+    pending,
+  } = useActivityStats();
+
+  const stats = [
+    {
+      label: "Completed",
+      count: completed,
+      icon: CheckCircle2,
+      color: "text-[#477657]",
+      background: "bg-[#E2EEE5]",
+    },
+    {
+      label: "Partially Completed",
+      count: partiallyCompleted,
+      icon: Clock3,
+      color: "text-[#967548]",
+      background: "bg-[#F3EBDD]",
+    },
+    {
+      label: "Pending",
+      count: pending,
+      icon: CircleDashed,
+      color: "text-[#777F78]",
+      background: "bg-[#EEECE8]",
+    },
+  ];
+
   return (
     <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
       {stats.map((stat) => {
