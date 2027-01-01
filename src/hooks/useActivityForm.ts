@@ -16,6 +16,7 @@ export function useActivityForm({ activity, onSubmit }: UseActivityFormProps) {
       title: activity?.title ?? "",
       subtasks:
         activity?.subtasks.map((subtask) => ({
+          subtaskId: subtask.id,
           title: subtask.title,
         })) ?? [],
     },

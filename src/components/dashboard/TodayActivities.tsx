@@ -5,6 +5,9 @@ import ActivityDialog from "@/components/activities/ActivityDialog";
 import ActivityCard from "@/components/activities/ActivityCard";
 import Button from "@/components/ui/Button";
 import type { Activity, ActivityFormData } from "@/types/activity";
+import Dialog from "../ui/Dialog";
+import { ListTodo } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 
 function TodayActivities() {
   const {
@@ -13,12 +16,16 @@ function TodayActivities() {
     updateActivity,
     toggleSubtask,
     toggleActivity,
+    deleteActivity,
   } = useActivityStore();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState<
     Activity | undefined
   >(undefined);
+  const [activityToDelete, setActivityToDelete] = useState<Activity | null>(
+    null,
+  );
 
   const handleSubmitActivity = (data: ActivityFormData) => {
     if (selectedActivity) {
@@ -44,6 +51,12 @@ function TodayActivities() {
     setIsDialogOpen(false);
     setSelectedActivity(undefined);
   };
+  const handleDeleteActivity = () => {
+    if (!activityToDelete) return;
+
+    deleteActivity(activityToDelete.id);
+    setActivityToDelete(null);
+  };
 
   return (
     <section className="space-y-6">
@@ -61,15 +74,31 @@ function TodayActivities() {
       </div>
 
       <div className="space-y-4">
-        {activities.map((activity) => (
-          <ActivityCard
-            key={activity.id}
-            activity={activity}
-            onEdit={handleOpenEdit}
-            onToggle={(subtaskId) => toggleSubtask(activity.id, subtaskId)}
-            onToggleActivity={() => toggleActivity(activity.id)}
+        {activities.length === 0 ? (
+          <EmptyState
+            icon={<ListTodo size={26} />}
+            title="No activities yet"
+            description="Start organizing your day by adding your first activity."
+            action={
+              <Button onClick={handleOpenCreate}>
+                Add Your First Activity
+              </Button>
+            }
           />
-        ))}
+        ) : (
+          <div className="space-y-4">
+            {activities.map((activity) => (
+              <ActivityCard
+                key={activity.id}
+                activity={activity}
+                onEdit={handleOpenEdit}
+                onDelete={setActivityToDelete}
+                onToggle={(subtaskId) => toggleSubtask(activity.id, subtaskId)}
+                onToggleActivity={() => toggleActivity(activity.id)}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <ActivityDialog
@@ -78,6 +107,26 @@ function TodayActivities() {
         onClose={handleCloseDialog}
         onSubmit={handleSubmitActivity}
       />
+      <Dialog
+        open={!!activityToDelete}
+        onClose={() => setActivityToDelete(null)}
+        title="Delete Activity?"
+        description={`Are you sure you want to delete "${activityToDelete?.title}"? This action cannot be undone.`}
+      >
+        <div className="flex justify-end gap-3 pt-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setActivityToDelete(null)}
+          >
+            Cancel
+          </Button>
+
+          <Button type="button" onClick={handleDeleteActivity}>
+            Delete Activity
+          </Button>
+        </div>
+      </Dialog>
     </section>
   );
 }

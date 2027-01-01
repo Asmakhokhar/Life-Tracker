@@ -1,5 +1,5 @@
 import SubtaskItem from "./SubtaskItem";
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import type { Activity } from "@/types/activity";
 import { getActivityProgress } from "@/lib/activity-utils";
 import Checkbox from "../ui/Checkbox";
@@ -9,12 +9,14 @@ interface ActivityCardProps {
   onToggle: (subtaskId: number) => void;
   onToggleActivity: () => void;
   onEdit: (activity: Activity) => void;
+  onDelete: (activity: Activity) => void;
 }
 
 function ActivityCard({
   activity,
   onEdit,
   onToggle,
+  onDelete,
   onToggleActivity,
 }: ActivityCardProps) {
   const { completedCount, totalCount, progress, status } =
@@ -38,6 +40,15 @@ function ActivityCard({
             className="rounded-lg p-2 text-[#858B85] transition hover:bg-[#DCE8DF] hover:text-[#343B35]"
           >
             <Pencil size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(activity)}
+            aria-label="Delete activity"
+            title="Delete activity"
+            className="rounded-lg p-2 text-[#858B85] transition hover:bg-red-50 hover:text-red-500"
+          >
+            <Trash2 size={16} />
           </button>
         </div>
       </div>

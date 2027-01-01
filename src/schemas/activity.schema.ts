@@ -9,6 +9,7 @@ export const activitySchema = z.object({
 
   subtasks: z.array(
     z.object({
+      subtaskId: z.number().optional(),
       title: z
         .string()
         .trim()
