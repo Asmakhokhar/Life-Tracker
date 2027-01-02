@@ -12,14 +12,12 @@ function SubtaskItem({ subtask, onToggle }: SubtaskItemProps) {
         type="checkbox"
         checked={subtask.completed}
         onChange={() => onToggle(subtask.id)}
-        className="h-4 w-4 accent-[#71977C]"
+        className="h-4 w-4 cursor-pointer accent-[#71977C] transition"
       />
 
       <span
         className={
-          subtask.completed
-            ? "text-[#858B85] line-through"
-            : "text-[#343B35]"
+          subtask.completed ? "text-[#858B85] line-through" : "text-[#343B35]"
         }
       >
         {subtask.title}

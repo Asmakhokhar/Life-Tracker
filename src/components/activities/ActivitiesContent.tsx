@@ -3,13 +3,12 @@ import { ListTodo } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import EmptyState from "@/components/ui/EmptyState";
-import ActivityCard from "./ActivityCard";
-import { useActivityFilters } from "@/hooks/useActivityFilters";
-import { useState } from "react";
-import ActivityDialog from "./ActivityDialog";
-import type { Activity, ActivityFormData } from "@/types/activity";
-import { useActivityStore } from "@/store/useActivityStore";
 import Dialog from "@/components/ui/Dialog";
+import ActivityCard from "./ActivityCard";
+import ActivityDialog from "./ActivityDialog";
+import { useActivityFilters } from "@/hooks/useActivityFilters";
+import { useActivityManager } from "@/hooks/useActivityManager";
+import { useActivityStore } from "@/store/useActivityStore";
 
 function ActivitiesContent() {
   const {
@@ -20,56 +19,41 @@ function ActivitiesContent() {
     filteredActivities,
   } = useActivityFilters();
 
-  const createActivity = useActivityStore((state) => state.createActivity);
-  const updateActivity = useActivityStore((state) => state.updateActivity);
-  const toggleSubtask = useActivityStore((state) => state.toggleSubtask);
-  const toggleActivity = useActivityStore((state) => state.toggleActivity);
-  const deleteActivity = useActivityStore((state) => state.deleteActivity);
-
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedActivity, setSelectedActivity] = useState<
-    Activity | undefined
-  >();
-  const [activityToDelete, setActivityToDelete] = useState<Activity | null>(
-    null,
+  const toggleSubtask = useActivityStore(
+    (state) => state.toggleSubtask,
   );
 
-  const handleDelete = () => {
-    if (!activityToDelete) return;
+  const toggleActivity = useActivityStore(
+    (state) => state.toggleActivity,
+  );
 
-    deleteActivity(activityToDelete.id);
-    setActivityToDelete(null);
+  const {
+    isDialogOpen,
+    selectedActivity,
+    activityToDelete,
+    handleCreate,
+    handleEdit,
+    handleClose,
+    handleSubmit,
+    handleDelete,
+    setActivityToDelete,
+  } = useActivityManager();
+
+  const handleClearFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("All");
   };
 
-  const handleCreate = () => {
-    setSelectedActivity(undefined);
-    setIsDialogOpen(true);
-  };
-
-  const handleEdit = (activity: Activity) => {
-    setSelectedActivity(activity);
-    setIsDialogOpen(true);
-  };
-
-  const handleClose = () => {
-    setIsDialogOpen(false);
-    setSelectedActivity(undefined);
-  };
-
-  const handleSubmit = (data: ActivityFormData) => {
-    if (selectedActivity) {
-      updateActivity(selectedActivity.id, data);
-    } else {
-      createActivity(data);
-    }
-
-    handleClose();
-  };
+  const hasActiveFilters =
+    searchTerm.trim().length > 0 || statusFilter !== "All";
 
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#343B35]">My Activities</h1>
+        <h1 className="text-2xl font-semibold text-[#343B35]">
+          My Activities
+        </h1>
+
         <p className="mt-1 text-sm text-[#858B85]">
           Organize, manage and track all your activities.
         </p>
@@ -94,11 +78,15 @@ function ActivitiesContent() {
           >
             <option value="All">All Activities</option>
             <option value="Completed">Completed</option>
-            <option value="Partially Completed">Partially Completed</option>
+            <option value="Partially Completed">
+              Partially Completed
+            </option>
             <option value="Pending">Pending</option>
           </select>
 
-          <Button onClick={handleCreate}>Add Activity</Button>
+          <Button onClick={handleCreate}>
+            Add Activity
+          </Button>
         </div>
 
         <div className="flex items-center justify-between">
@@ -106,13 +94,10 @@ function ActivitiesContent() {
             Showing {filteredActivities.length} activities
           </p>
 
-          {(searchTerm || statusFilter !== "All") && (
+          {hasActiveFilters && (
             <button
               type="button"
-              onClick={() => {
-                setSearchTerm("");
-                setStatusFilter("All");
-              }}
+              onClick={handleClearFilters}
               className="text-sm font-medium text-[#71977C] transition hover:text-[#343B35]"
             >
               Clear filters
@@ -125,28 +110,27 @@ function ActivitiesContent() {
         <EmptyState
           icon={<ListTodo size={26} />}
           title={
-            searchTerm || statusFilter !== "All"
+            hasActiveFilters
               ? "No matching activities"
               : "No activities yet"
           }
           description={
-            searchTerm || statusFilter !== "All"
+            hasActiveFilters
               ? "Try changing your search or status filter."
               : "Start organizing your day by adding your first activity."
           }
           action={
-            searchTerm || statusFilter !== "All" ? (
+            hasActiveFilters ? (
               <Button
                 variant="outline"
-                onClick={() => {
-                  setSearchTerm("");
-                  setStatusFilter("All");
-                }}
+                onClick={handleClearFilters}
               >
                 Clear filters
               </Button>
             ) : (
-              <Button onClick={handleCreate}>Add Your First Activity</Button>
+              <Button onClick={handleCreate}>
+                Add Your First Activity
+              </Button>
             )
           }
         />
@@ -158,18 +142,24 @@ function ActivitiesContent() {
               activity={activity}
               onEdit={handleEdit}
               onDelete={setActivityToDelete}
-              onToggle={(subtaskId) => toggleSubtask(activity.id, subtaskId)}
-              onToggleActivity={() => toggleActivity(activity.id)}
+              onToggle={(subtaskId) =>
+                toggleSubtask(activity.id, subtaskId)
+              }
+              onToggleActivity={() =>
+                toggleActivity(activity.id)
+              }
             />
           ))}
         </div>
       )}
+
       <ActivityDialog
         open={isDialogOpen}
         activity={selectedActivity}
         onClose={handleClose}
         onSubmit={handleSubmit}
       />
+
       <Dialog
         open={!!activityToDelete}
         onClose={() => setActivityToDelete(null)}
@@ -185,7 +175,10 @@ function ActivitiesContent() {
             Cancel
           </Button>
 
-          <Button type="button" onClick={handleDelete}>
+          <Button
+            type="button"
+            onClick={handleDelete}
+          >
             Delete Activity
           </Button>
         </div>

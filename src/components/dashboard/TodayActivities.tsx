@@ -1,62 +1,30 @@
 "use client";
-import { useState } from "react";
 import { useActivityStore } from "@/store/useActivityStore";
+import { useActivityManager } from "@/hooks/useActivityManager";
 import ActivityDialog from "@/components/activities/ActivityDialog";
 import ActivityCard from "@/components/activities/ActivityCard";
 import Button from "@/components/ui/Button";
-import type { Activity, ActivityFormData } from "@/types/activity";
-import Dialog from "../ui/Dialog";
-import { ListTodo } from "lucide-react";
+import Dialog from "@/components/ui/Dialog";
 import EmptyState from "@/components/ui/EmptyState";
 
+import { ListTodo } from "lucide-react";
+
 function TodayActivities() {
+  const activities = useActivityStore((state) => state.activities);
+  const toggleSubtask = useActivityStore((state) => state.toggleSubtask);
+  const toggleActivity = useActivityStore((state) => state.toggleActivity);
+
   const {
-    activities,
-    createActivity,
-    updateActivity,
-    toggleSubtask,
-    toggleActivity,
-    deleteActivity,
-  } = useActivityStore();
-
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedActivity, setSelectedActivity] = useState<
-    Activity | undefined
-  >(undefined);
-  const [activityToDelete, setActivityToDelete] = useState<Activity | null>(
-    null,
-  );
-
-  const handleSubmitActivity = (data: ActivityFormData) => {
-    if (selectedActivity) {
-      updateActivity(selectedActivity.id, data);
-    } else {
-      createActivity(data);
-    }
-
-    handleCloseDialog();
-  };
-
-  const handleOpenCreate = () => {
-    setSelectedActivity(undefined);
-    setIsDialogOpen(true);
-  };
-
-  const handleOpenEdit = (activity: Activity) => {
-    setSelectedActivity(activity);
-    setIsDialogOpen(true);
-  };
-
-  const handleCloseDialog = () => {
-    setIsDialogOpen(false);
-    setSelectedActivity(undefined);
-  };
-  const handleDeleteActivity = () => {
-    if (!activityToDelete) return;
-
-    deleteActivity(activityToDelete.id);
-    setActivityToDelete(null);
-  };
+    isDialogOpen,
+    selectedActivity,
+    activityToDelete,
+    handleCreate,
+    handleEdit,
+    handleClose,
+    handleSubmit,
+    handleDelete,
+    setActivityToDelete,
+  } = useActivityManager();
 
   return (
     <section className="space-y-6">
@@ -70,7 +38,7 @@ function TodayActivities() {
           </p>
         </div>
 
-        <Button onClick={handleOpenCreate}>Add Activity</Button>
+        <Button onClick={handleCreate}>Add Activity</Button>
       </div>
 
       <div className="space-y-4">
@@ -80,7 +48,7 @@ function TodayActivities() {
             title="No activities yet"
             description="Start organizing your day by adding your first activity."
             action={
-              <Button onClick={handleOpenCreate}>
+              <Button onClick={handleCreate}>
                 Add Your First Activity
               </Button>
             }
@@ -91,9 +59,11 @@ function TodayActivities() {
               <ActivityCard
                 key={activity.id}
                 activity={activity}
-                onEdit={handleOpenEdit}
+                onEdit={handleEdit}
                 onDelete={setActivityToDelete}
-                onToggle={(subtaskId) => toggleSubtask(activity.id, subtaskId)}
+                onToggle={(subtaskId) =>
+                  toggleSubtask(activity.id, subtaskId)
+                }
                 onToggleActivity={() => toggleActivity(activity.id)}
               />
             ))}
@@ -104,9 +74,10 @@ function TodayActivities() {
       <ActivityDialog
         open={isDialogOpen}
         activity={selectedActivity}
-        onClose={handleCloseDialog}
-        onSubmit={handleSubmitActivity}
+        onClose={handleClose}
+        onSubmit={handleSubmit}
       />
+
       <Dialog
         open={!!activityToDelete}
         onClose={() => setActivityToDelete(null)}
@@ -122,7 +93,7 @@ function TodayActivities() {
             Cancel
           </Button>
 
-          <Button type="button" onClick={handleDeleteActivity}>
+          <Button type="button" onClick={handleDelete}>
             Delete Activity
           </Button>
         </div>

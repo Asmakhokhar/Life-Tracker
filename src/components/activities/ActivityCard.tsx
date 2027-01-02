@@ -60,7 +60,15 @@ function ActivityCard({
         />
       )}
 
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EEECE8]">
+      <div
+        className="mt-3 h-2 overflow-hidden rounded-full bg-[#EEECE8]"
+        role="progressbar"
+        aria-label={`${activity.title} progress`}
+        aria-valuenow={progress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        {" "}
         <div
           className="h-full rounded-full bg-[#71977C] transition-all duration-300"
           style={{ width: `${progress}%` }}

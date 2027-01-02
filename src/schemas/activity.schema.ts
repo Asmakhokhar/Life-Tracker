@@ -13,7 +13,8 @@ export const activitySchema = z.object({
       title: z
         .string()
         .trim()
+        .min(1, "Subtask name cannot be empty.")
         .max(100, "Subtask must be under 100 characters."),
-    })
+    }),
   ),
 });

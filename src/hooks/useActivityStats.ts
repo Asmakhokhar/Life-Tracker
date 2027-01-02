@@ -1,6 +1,4 @@
-
 import { useMemo } from "react";
-
 import { useActivityStore } from "@/store/useActivityStore";
 import { getActivityProgress } from "@/lib/activity-utils";
 
@@ -16,8 +14,15 @@ export function useActivityStats() {
       completionRate: 0,
     };
 
+    let totalCompleted = 0;
+    let totalTasks = 0;
+
     activities.forEach((activity) => {
-      const { status } = getActivityProgress(activity);
+      const { status, completedCount, totalCount } =
+        getActivityProgress(activity);
+
+      totalCompleted += completedCount;
+      totalTasks += totalCount;
 
       if (status === "Completed") {
         stats.completed++;
@@ -28,9 +33,9 @@ export function useActivityStats() {
       }
     });
 
-    if (stats.total > 0) {
+    if (totalTasks > 0) {
       stats.completionRate = Math.round(
-        (stats.completed / stats.total) * 100
+        (totalCompleted / totalTasks) * 100
       );
     }
 
