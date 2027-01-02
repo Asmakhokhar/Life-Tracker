@@ -1,11 +1,10 @@
-
 "use client";
-
 import {
   CalendarDays,
   Pencil,
   Target,
   Trash2,
+  ArrowUpRight,
 } from "lucide-react";
 
 import type { Goal } from "@/types/goal";
@@ -13,6 +12,7 @@ import { getGoalProgress } from "@/lib/goal-utils";
 
 interface GoalCardProps {
   goal: Goal;
+  onView: (goal: Goal) => void;
   onEdit: (goal: Goal) => void;
   onDelete: (goal: Goal) => void;
   onToggleMilestone: (goalId: number, milestoneId: number) => void;
@@ -20,6 +20,7 @@ interface GoalCardProps {
 
 function GoalCard({
   goal,
+  onView,
   onEdit,
   onDelete,
   onToggleMilestone,
@@ -39,7 +40,11 @@ function GoalCard({
     : "No deadline";
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-[#E7E5DF] bg-[#FCFBF8] transition duration-300 hover:-translate-y-1 hover:shadow-md">
+    <article
+      onClick={() => onView(goal)}
+      className="group cursor-pointer overflow-hidden rounded-2xl border border-[#E7E5DF] bg-[#FCFBF8] transition duration-300 hover:-translate-y-1 hover:shadow-md"
+    >
+      {/* Cover image */}
       <div
         className="relative h-44 bg-[#DCE8DF] bg-cover bg-center"
         style={
@@ -57,7 +62,10 @@ function GoalCard({
         <div className="absolute right-3 top-3 flex gap-2">
           <button
             type="button"
-            onClick={() => onEdit(goal)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onEdit(goal);
+            }}
             aria-label={`Edit ${goal.title}`}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#343B35] transition hover:bg-white"
           >
@@ -66,7 +74,10 @@ function GoalCard({
 
           <button
             type="button"
-            onClick={() => onDelete(goal)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onDelete(goal);
+            }}
             aria-label={`Delete ${goal.title}`}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-red-500 transition hover:bg-white"
           >
@@ -75,6 +86,7 @@ function GoalCard({
         </div>
       </div>
 
+      {/* Goal content */}
       <div className="space-y-4 p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-[#DCE8DF] px-3 py-1 text-xs font-medium text-[#477657]">
@@ -96,6 +108,7 @@ function GoalCard({
           </p>
         </div>
 
+        {/* Progress */}
         <div>
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm font-medium text-[#777F78]">
@@ -126,6 +139,7 @@ function GoalCard({
           </p>
         </div>
 
+        {/* Milestones */}
         {totalCount > 0 && (
           <div className="space-y-2 border-t border-[#E7E5DF] pt-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#858B85]">
@@ -135,6 +149,7 @@ function GoalCard({
             {goal.milestones.slice(0, 3).map((milestone) => (
               <label
                 key={milestone.id}
+                onClick={(event) => event.stopPropagation()}
                 className="flex cursor-pointer items-center gap-2"
               >
                 <input
@@ -166,9 +181,16 @@ function GoalCard({
           </div>
         )}
 
-        <div className="flex items-center gap-2 border-t border-[#E7E5DF] pt-3 text-xs text-[#858B85]">
-          <CalendarDays size={15} />
-          <span>Target: {formattedDate}</span>
+        {/* Deadline */}
+        <div className="flex items-center justify-between border-t border-[#E7E5DF] pt-3 text-xs text-[#858B85]">
+          <div className="flex items-center gap-2">
+            <CalendarDays size={15} />
+            <span>Target: {formattedDate}</span>
+          </div>
+
+          <span className="flex items-center gap-1 font-medium text-[#71977C] transition group-hover:translate-x-1">
+            Details <ArrowUpRight size={15} />
+          </span>
         </div>
       </div>
     </article>

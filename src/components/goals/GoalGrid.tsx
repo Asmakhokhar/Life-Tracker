@@ -5,6 +5,7 @@ import EmptyState from "@/components/ui/EmptyState";
 
 interface GoalGridProps {
   goals: Goal[];
+  onView: (goal: Goal) => void;
   onEdit: (goal: Goal) => void;
   onDelete: (goal: Goal) => void;
   onToggleMilestone: (goalId: number, milestoneId: number) => void;
@@ -15,6 +16,7 @@ function GoalGrid({
   onEdit,
   onDelete,
   onToggleMilestone,
+  onView,
 }: GoalGridProps) {
   if (goals.length === 0) {
     return (
@@ -32,6 +34,7 @@ function GoalGrid({
         <GoalCard
           key={goal.id}
           goal={goal}
+          onView={onView}
           onEdit={onEdit}
           onDelete={onDelete}
           onToggleMilestone={onToggleMilestone}

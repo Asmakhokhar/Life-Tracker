@@ -4,10 +4,14 @@ import { Plus, Search, Target } from "lucide-react";
 import GoalsOverview from "./GoalsOverview";
 import GoalGrid from "./GoalGrid";
 import GoalDialog from "./GoalDialog";
+import GoalDetails from "./GoalDetails";
 import { useGoalFilters } from "@/hooks/goals/useGoalFilters";
 import { useGoalManager } from "@/hooks/goals/useGoalManager";
 import { useGoalStore } from "@/store/goals/useGoalStore";
-import type { GoalCategory, GoalStatus } from "@/types/goal";
+import type { Goal, GoalCategory, GoalStatus } from "@/types/goal";
+import GoalProgress from "./GoalProgress";
+import GoalsAnalytics from "./GoalsAnalytics";
+import { GoalSortOption, useGoalSort } from "@/hooks/goals/useGoalSort";
 
 const categories = [
   "All",
@@ -19,12 +23,7 @@ const categories = [
   "Other",
 ];
 
-const statuses = [
-  "All",
-  "Not Started",
-  "In Progress",
-  "Completed",
-];
+const statuses = ["All", "Not Started", "In Progress", "Completed"];
 
 export default function GoalsContent() {
   const {
@@ -36,6 +35,8 @@ export default function GoalsContent() {
     setCategoryFilter,
     filteredGoals,
   } = useGoalFilters();
+
+  const { sortBy, setSortBy, sortedGoals } = useGoalSort(filteredGoals);
 
   const {
     isDialogOpen,
@@ -49,22 +50,29 @@ export default function GoalsContent() {
     setGoalToDelete,
   } = useGoalManager();
 
-  const toggleMilestone = useGoalStore(
-    (state) => state.toggleMilestone,
-  );
+  const toggleMilestone = useGoalStore((state) => state.toggleMilestone);
 
-  const [showDeleteConfirmation, setShowDeleteConfirmation] =
-    useState(false);
+  const [viewingGoal, setViewingGoal] = useState<Goal | null>(null);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
 
   const confirmDelete = () => {
     handleDelete();
     setShowDeleteConfirmation(false);
   };
 
-  const requestDelete = (goal: typeof goalToDelete) => {
-    if (!goal) return;
+  const requestDelete = (goal: Goal) => {
     setGoalToDelete(goal);
     setShowDeleteConfirmation(true);
+  };
+
+  const openEditFromDetails = (goal: Goal) => {
+    setViewingGoal(null);
+    handleEdit(goal);
+  };
+
+  const openDeleteFromDetails = (goal: Goal) => {
+    setViewingGoal(null);
+    requestDelete(goal);
   };
 
   return (
@@ -72,12 +80,15 @@ export default function GoalsContent() {
       {/* Overview */}
       <GoalsOverview />
 
+      {/* Progress Analytics */}
+      <GoalProgress />
+
+      {/* Category Analytics */}
+      <GoalsAnalytics />
       {/* Section heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-lg font-semibold text-[#343B35]">
-            Your Goals
-          </h2>
+          <h2 className="text-lg font-semibold text-[#343B35]">Your Goals</h2>
           <p className="mt-1 text-sm text-[#858B85]">
             Keep moving forward, one milestone at a time.
           </p>
@@ -93,32 +104,44 @@ export default function GoalsContent() {
         </button>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search
-          size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-[#858B85]"
-        />
+      {/* Search, Sort & Filters */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        {/* Search */}
+        <div className="relative min-w-0 flex-1">
+          <Search
+            size={18}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#858B85]"
+          />
 
-        <input
-          type="search"
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-          placeholder="Search your goals..."
-          className="w-full rounded-xl border border-[#E7E5DF] bg-[#FCFBF8] py-3 pl-11 pr-4 text-sm text-[#343B35] outline-none transition placeholder:text-[#A5AAA4] focus:border-[#8AA693]"
-        />
-      </div>
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search your goals..."
+            className="h-11 w-full rounded-xl border border-[#E7E5DF] bg-[#FCFBF8] pl-11 pr-4 text-sm text-[#343B35] outline-none transition placeholder:text-[#A5AAA4] focus:border-[#8AA693]"
+          />
+        </div>
 
-      {/* Filters */}
-      <div className="flex flex-col gap-3 sm:flex-row">
+        {/* Sort */}
+        <select
+          value={sortBy}
+          onChange={(event) => setSortBy(event.target.value as GoalSortOption)}
+          className="h-11 w-full cursor-pointer rounded-xl border border-[#E7E5DF] bg-[#FCFBF8] px-4 text-sm text-[#343B35] outline-none transition focus:border-[#8AA693] lg:w-48"
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="alphabetical">A – Z</option>
+          <option value="deadline">Nearest Deadline</option>
+          <option value="progress">Highest Progress</option>
+        </select>
+
+        {/* Category Filter */}
         <select
           value={categoryFilter}
           onChange={(event) =>
-            setCategoryFilter(
-              event.target.value as "All" | GoalCategory,
-            )
+            setCategoryFilter(event.target.value as "All" | GoalCategory)
           }
-          className="rounded-xl border border-[#E7E5DF] bg-[#FCFBF8] px-4 py-2.5 text-sm text-[#343B35] outline-none focus:border-[#8AA693]"
+          className="h-11 w-full cursor-pointer rounded-xl border border-[#E7E5DF] bg-[#FCFBF8] px-4 text-sm text-[#343B35] outline-none transition focus:border-[#8AA693] lg:w-44"
         >
           {categories.map((category) => (
             <option key={category} value={category}>
@@ -127,14 +150,13 @@ export default function GoalsContent() {
           ))}
         </select>
 
+        {/* Status Filter */}
         <select
           value={statusFilter}
           onChange={(event) =>
-            setStatusFilter(
-              event.target.value as "All" | GoalStatus,
-            )
+            setStatusFilter(event.target.value as "All" | GoalStatus)
           }
-          className="rounded-xl border border-[#E7E5DF] bg-[#FCFBF8] px-4 py-2.5 text-sm text-[#343B35] outline-none focus:border-[#8AA693]"
+          className="h-11 w-full cursor-pointer rounded-xl border border-[#E7E5DF] bg-[#FCFBF8] px-4 text-sm text-[#343B35] outline-none transition focus:border-[#8AA693] lg:w-44"
         >
           {statuses.map((status) => (
             <option key={status} value={status}>
@@ -146,11 +168,27 @@ export default function GoalsContent() {
 
       {/* Goal cards */}
       <GoalGrid
-        goals={filteredGoals}
+        goals={sortedGoals}
+        onView={setViewingGoal}
         onEdit={handleEdit}
         onDelete={requestDelete}
         onToggleMilestone={toggleMilestone}
       />
+
+      {/* Goal details */}
+      {viewingGoal && (
+        <GoalDetails
+          goal={
+            useGoalStore
+              .getState()
+              .goals.find((goal) => goal.id === viewingGoal.id) ?? viewingGoal
+          }
+          onClose={() => setViewingGoal(null)}
+          onEdit={openEditFromDetails}
+          onDelete={openDeleteFromDetails}
+          onToggleMilestone={toggleMilestone}
+        />
+      )}
 
       {/* Create / Edit dialog */}
       <GoalDialog
