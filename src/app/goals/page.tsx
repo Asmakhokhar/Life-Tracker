@@ -1,6 +1,5 @@
-
-import GoalsOverview from "@/components/goals/GoalsOverview";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import GoalsContent from "@/components/goals/GoalsContent";
 
 export default function GoalsPage() {
   return (
@@ -15,7 +14,8 @@ export default function GoalsPage() {
             Set meaningful goals and turn your dreams into progress.
           </p>
         </div>
-        <GoalsOverview />
+
+        <GoalsContent />
       </div>
     </DashboardLayout>
   );
